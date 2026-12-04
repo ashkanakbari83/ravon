@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { useApp } from '../context/AppContext.jsx'
 import { clientsByRecency, findClientByName, normalizeText } from '../lib/domain/clients.js'
 import { SERVICES } from '../lib/domain/constants.js'
+import { fieldServices } from '../lib/domain/onboarding.js'
 
 /** یک فیلد برای هر دو کار: انتخاب کارفرمای قبلی یا نوشتن اسم جدید */
 export function ClientPicker({ value, onChange, error }) {
@@ -30,14 +31,17 @@ export function ClientPicker({ value, onChange, error }) {
   )
 }
 
-/** خدمت‌ها به ترتیب پرکاربردی؛ سفارشی هم می‌شه */
+/** خدمت‌ها به ترتیب پرکاربردی؛ بین هم‌تعدادها، خدمت‌های حوزه‌ی کاری کاربر جلوتره. سفارشی هم می‌شه */
 export function useServiceOptions() {
   const { db } = useApp()
+  const fields = db.settings.fields
   return useMemo(() => {
     const count = new Map(SERVICES.map((s) => [s, 0]))
     for (const p of db.projects) count.set(p.service, (count.get(p.service) || 0) + 1)
-    return [...count.keys()].sort((a, b) => (a === 'other') - (b === 'other') || count.get(b) - count.get(a))
-  }, [db.projects])
+    const mine = fieldServices(fields)
+    const rank = (s) => (mine.includes(s) ? mine.indexOf(s) : mine.length)
+    return [...count.keys()].sort((a, b) => (a === 'other') - (b === 'other') || count.get(b) - count.get(a) || rank(a) - rank(b))
+  }, [db.projects, fields])
 }
 
 export function ServicePicker({ value, onChange, error }) {

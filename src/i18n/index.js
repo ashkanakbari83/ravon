@@ -5,8 +5,9 @@ import money from './messagesMoney.js'
 import news from './messagesNews.js'
 import projects from './messagesProjects.js'
 import system from './messagesSystem.js'
+import tour from './messagesTour.js'
 
-export const bundles = [common, projects, money, system, news, follow]
+export const bundles = [common, projects, money, system, news, follow, tour]
 export const messages = Object.assign({}, ...bundles)
 
 export function translate(locale, key, vars) {

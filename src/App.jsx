@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect } from 'react'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Layout from './components/Layout.jsx'
+import Tour from './components/Tour.jsx'
 import { useApp } from './context/AppContext.jsx'
 import { LATEST_RELEASE } from './data/releases.js'
 import { usePersistentStorage } from './hooks/usePersistentStorage.js'
@@ -22,7 +23,7 @@ const PAGES = {
 }
 
 export default function App() {
-  const { db, t, openSheet, closeSheet, storageError } = useApp()
+  const { db, t, openSheet, closeSheet, storageError, tour, startTour } = useApp()
   const address = useRoute()
   // میان‌بُرِ آیکن برنامه (#/new): همون خانه، با فرم ثبتِ باز
   const shortcut = address.name === 'new'
@@ -39,7 +40,7 @@ export default function App() {
   // اگه ذخیره‌ی قبلی خونده نشده، خوش‌آمد نشون نمی‌دیم تا هشدارش دیده بشه
   const welcome = !db.meta.onboarded && !db.projects.length && !storageError
   const quickAdd = useCallback(() => openSheet('quickAdd'), [openSheet])
-  useShortcuts({ enabled: !welcome, onNew: quickAdd })
+  useShortcuts({ enabled: !welcome && !tour, onNew: quickAdd })
 
   // بعد از به‌روزرسانی، یک بار موقع باز شدن (باید بعد از افکتِ بستنِ برگه بمونه)
   useEffect(() => {
@@ -52,6 +53,11 @@ export default function App() {
     replaceRoute('')
     openSheet('quickAdd')
   }, [shortcut, welcome])
+
+  // کاربر تازه، همین که از خوش‌آمد رد شد، تور رو می‌بینه
+  useEffect(() => {
+    if (!welcome && !storageError && !db.meta.tourSeen) startTour()
+  }, [welcome])
 
   usePersistentStorage(db.projects.some((p) => !p.demo))
 
@@ -66,6 +72,7 @@ export default function App() {
         </ErrorBoundary>
       </Layout>
       <Sheets />
+      {tour && <Tour />}
     </>
   )
 }

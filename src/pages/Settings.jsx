@@ -7,13 +7,14 @@ import { useBackup } from '../hooks/useBackup.js'
 import { useInstall } from '../hooks/useInstall.js'
 import { usePersistentStorage } from '../hooks/usePersistentStorage.js'
 import { parseBackup } from '../lib/domain/backup.js'
-import { ACCENTS, THEMES } from '../lib/domain/constants.js'
+import { ACCENTS, FIELDS, THEMES } from '../lib/domain/constants.js'
 import { loadDemo, removeDemo } from '../lib/domain/demo.js'
+import { toggleField } from '../lib/domain/onboarding.js'
 import { markReleasesSeen } from '../lib/domain/releases.js'
 import { CURRENCIES } from '../lib/format.js'
 
 export default function Settings() {
-  const { db, t, fmt, locale, run, ctx, wipe, commit, toast, openSheet } = useApp()
+  const { db, t, fmt, locale, run, ctx, wipe, commit, toast, openSheet, startTour } = useApp()
   const file = useRef(null)
   const app = useInstall()
   const setting = (key, value) => commit({ ...db, settings: { ...db.settings, [key]: value } })
@@ -57,6 +58,15 @@ export default function Settings() {
           <Chips label={t('settings.currency')} value={db.settings.currency} onChange={(v) => setting('currency', v)} options={Object.entries(CURRENCIES).map(([v, c]) => ({ value: v, label: c[locale] }))} />
           <p className="muted">{t('settings.currencyHint')}</p>
         </section>
+        <section className="card">
+          <h2>{t('settings.fields')}</h2>
+          <div className="chips" role="group" aria-label={t('settings.fields')}>
+            {FIELDS.map((f) => (
+              <button key={f} type="button" className="chip" aria-pressed={db.settings.fields.includes(f)} onClick={() => run(toggleField, f)}>{t(`field.${f}`)}</button>
+            ))}
+          </div>
+          <p className="muted">{t('settings.fieldsHint')}</p>
+        </section>
         {app.mode && (
           <section className="card">
             <h2>{t('settings.install')}</h2>
@@ -91,6 +101,11 @@ export default function Settings() {
             <button type="button" className="btn" aria-pressed={db.meta.demo === 'busy'} onClick={() => demo('busy')}>{t('settings.demoBusy')}</button>
           </div>
           {db.meta.demo && <button type="button" className="btn btn--block" onClick={() => run(removeDemo).ok && toast(t('settings.demoRemoved'))}>{t('settings.demoRemove')}</button>}
+        </section>
+        <section className="card">
+          <h2>{t('settings.tour')}</h2>
+          <p className="muted">{t('settings.tourHint')}</p>
+          <button type="button" className="btn btn--block" onClick={startTour}>{t('settings.tourDo')}</button>
         </section>
         <section className="card">
           <div className="setting">

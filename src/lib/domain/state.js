@@ -1,11 +1,11 @@
 import { isIsoDate } from '../jalali.js'
-import { ACCENTS, ITEM_STATUSES, MAX_AMOUNT, MAX_REVISION_LIMIT, STATE_VERSION, STATUSES, THEMES } from './constants.js'
+import { ACCENTS, FIELDS, ITEM_STATUSES, MAX_AMOUNT, MAX_REVISION_LIMIT, STATE_VERSION, STATUSES, THEMES } from './constants.js'
 
 export function emptyState() {
   return {
     version: STATE_VERSION,
-    meta: { onboarded: false, demo: null, demoAnchor: null, seedRelease: 0, lastBackupAt: null, backupSnoozedAt: null, seenRelease: 0 },
-    settings: { currency: 'toman', theme: 'system', accent: 'indigo', locale: 'fa' },
+    meta: { onboarded: false, demo: null, demoAnchor: null, seedRelease: 0, lastBackupAt: null, backupSnoozedAt: null, seenRelease: 0, tourSeen: false },
+    settings: { currency: 'toman', theme: 'system', accent: 'indigo', locale: 'fa', fields: [] },
     clients: [],
     projects: [],
     payments: [],
@@ -27,7 +27,10 @@ export function withDefaults(raw) {
   const base = emptyState()
   if (!raw || typeof raw !== 'object') return base
   const meta = { ...base.meta, ...(raw.meta || {}) }
+  // کسی که از قبل برنامه رو داشته، تور معرفی رو نمی‌بینه؛ فقط تازه‌وارد می‌بینه
+  meta.tourSeen = typeof raw.meta?.tourSeen === 'boolean' ? raw.meta.tourSeen : Boolean(meta.onboarded)
   const settings = { ...base.settings, ...(raw.settings || {}) }
+  settings.fields = Array.isArray(settings.fields) ? [...new Set(settings.fields)].filter((f) => FIELDS.includes(f)) : []
   if (!THEMES.includes(settings.theme)) settings.theme = 'system'
   if (!ACCENTS.includes(settings.accent)) settings.accent = 'indigo'
   if (!['toman', 'rial', 'usd'].includes(settings.currency)) settings.currency = 'toman'

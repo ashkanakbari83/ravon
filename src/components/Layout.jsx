@@ -27,12 +27,12 @@ function Nav({ route }) {
       </a>
       {TABS.map((tab) =>
         tab ? (
-          <a key={tab.name} className="nav__tab" href={href(tab.path)} aria-current={tab.match.includes(route.name) ? 'page' : undefined}>
+          <a key={tab.name} data-tour={tab.name} className="nav__tab" href={href(tab.path)} aria-current={tab.match.includes(route.name) ? 'page' : undefined}>
             <Icon name={tab.icon} size={22} />
             <span>{t(tab.label)}</span>
           </a>
         ) : (
-          <button key="new" type="button" className="nav__new" aria-keyshortcuts="N" onClick={() => openSheet('quickAdd')}>
+          <button key="new" type="button" data-tour="new" className="nav__new" aria-keyshortcuts="N" onClick={() => openSheet('quickAdd')}>
             <span className="nav__plus"><Icon name="plus" size={24} /></span>
             <span className="nav__newShort">{t('nav.newShort')}</span>
             <span className="nav__newLong">{t('nav.new')}</span>
@@ -44,7 +44,7 @@ function Nav({ route }) {
         <Icon name={theme.icon} size={22} />
         <span>{t(theme.label)}</span>
       </button>
-      <a className="nav__settings" href={href('settings')} aria-current={route.name === 'settings' ? 'page' : undefined}>
+      <a className="nav__settings" data-tour="settings" href={href('settings')} aria-current={route.name === 'settings' ? 'page' : undefined}>
         <Icon name="settings" size={22} />
         <span>{t('nav.settings')}</span>
       </a>
@@ -128,7 +128,7 @@ export default function Layout({ route, children }) {
           <button type="button" className="iconbtn" aria-label={t(theme.label)} onClick={theme.toggle}>
             <Icon name={theme.icon} />
           </button>
-          <a className="iconbtn" href={href('settings')} aria-label={t('nav.settings')} aria-current={route.name === 'settings' ? 'page' : undefined}>
+          <a className="iconbtn" data-tour="settings" href={href('settings')} aria-label={t('nav.settings')} aria-current={route.name === 'settings' ? 'page' : undefined}>
             <Icon name="settings" />
           </a>
         </div>

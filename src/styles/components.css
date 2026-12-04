@@ -282,3 +282,17 @@ a.chip { text-decoration: none; }
 .revnote { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; margin: 0; padding: var(--s3); border-radius: var(--r-m); background: var(--surface-2); font-size: var(--fs-s); }
 .revnote--over { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
 .revnote--over .btn { color: var(--ink); }
+
+/* ---------- تور معرفی ---------- */
+.tour { position: fixed; z-index: 40; inset: 0; }
+.tour--plain { background: var(--scrim); }
+.tour__spot { position: fixed; border-radius: var(--r-m); box-shadow: 0 0 0 100vmax var(--scrim); outline: 2px solid var(--hero-ink); outline-offset: 0; pointer-events: none; transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease; }
+.tour__card { position: fixed; inset-inline: var(--s4); margin-inline: auto; max-width: 380px; display: grid; gap: var(--s3); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.tour--plain .tour__card { inset-block: 0; align-self: center; height: fit-content; margin-block: auto; }
+.tour__card--float { inset-inline: auto; margin-inline: 0; width: 360px; }
+.tour__count { margin: 0; color: var(--ink-2); font-size: var(--fs-xs); font-weight: 700; }
+.tour__title { margin: 0; font-size: var(--fs-l); }
+.tour__text { margin: 0; color: var(--ink-2); line-height: 1.9; }
+.tour__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.tour__skip { margin-inline-start: auto; }
+@media (prefers-reduced-motion: reduce) { .tour__spot { transition: none; } }

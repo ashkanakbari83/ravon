@@ -5,6 +5,7 @@ import { translate } from '../i18n/index.js'
 import { applySeedRelease } from '../lib/domain/demo.js'
 import { emptyState } from '../lib/domain/state.js'
 import { setStatus } from '../lib/domain/projects.js'
+import { finishTour } from '../lib/domain/onboarding.js'
 import { markReleasesSeen } from '../lib/domain/releases.js'
 import { projectRows } from '../lib/domain/stats.js'
 import { removedBetween, restoreRemoved, restoreStatus } from '../lib/domain/undo.js'
@@ -34,6 +35,7 @@ export function AppProvider({ children }) {
   const [storageError, setStorageError] = useState(initial.error)
   const [toasts, setToasts] = useState([])
   const [sheet, setSheet] = useState(null)
+  const [tour, setTour] = useState(false)
   const dbRef = useRef(db)
   const toastId = useRef(0)
   const now = useNow()
@@ -130,6 +132,13 @@ export function AppProvider({ children }) {
     [run, ctx, toast, undoAction],
   )
 
+  const startTour = useCallback(() => (setSheet(null), setTour(true)), [])
+  /** با رد کردن یا تموم‌شدن، دیگه خودکار نشون داده نمی‌شه */
+  const endTour = useCallback(() => {
+    setTour(false)
+    if (!dbRef.current.meta.tourSeen) run(finishTour)
+  }, [run])
+
   // پیش‌نویس فرم‌ها فقط تا وقتی برنامه بازه
   const drafts = useRef({})
 
@@ -138,6 +147,7 @@ export function AppProvider({ children }) {
     next.settings = dbRef.current.settings
     next.meta.onboarded = true
     next.meta.seenRelease = dbRef.current.meta.seenRelease
+    next.meta.tourSeen = dbRef.current.meta.tourSeen
     commit(next)
   }, [commit])
 
@@ -208,6 +218,7 @@ export function AppProvider({ children }) {
     removeWithUndo, changeStatus, undoAction, drafts,
     toast, toasts, dismissToast,
     sheet, openSheet, closeSheet,
+    tour, startTour, endTour,
     storageError, dismissStorageError: () => setStorageError((e) => (e === 'newer' ? e : null)), rawData: gateway.raw,
   }
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

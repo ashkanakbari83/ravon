@@ -12,14 +12,25 @@ export const test = base.extend({
 })
 export { expect }
 
-export async function startFresh(page) {
+export const tour = (page) => page.getByRole('dialog', { name: 'تور معرفی' })
+
+/** تازه‌وارد بعد از خوش‌آمد تور می‌بینه؛ بقیه‌ی تست‌ها بهش کاری ندارن */
+export async function skipTour(page) {
+  await expect(tour(page)).toBeVisible()
+  await tour(page).getByRole('button', { name: 'رد کردن' }).click()
+  await expect(tour(page)).toHaveCount(0)
+}
+
+export async function startFresh(page, { withTour = false } = {}) {
   await page.goto('./')
   await page.getByRole('button', { name: 'شروع از صفر' }).click()
+  if (!withTour) await skipTour(page)
 }
 
 export async function startDemo(page, name = 'اول با داده‌ی نمونه ببینم') {
   await page.goto('./')
   await page.getByRole('button', { name }).click()
+  await skipTour(page)
   await expect(page.getByRole('heading', { name: 'مهلت تحویل' })).toBeVisible()
 }
 
